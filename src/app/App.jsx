@@ -16,6 +16,7 @@ import DashboardHome from "../dashboard/DashboardHome";
 import MonthView from "../habits/MonthView";
 import AnalyticsPage from "../analytics/AnalyticsPage";
 import ProfilePage from "../profile/ProfilePage";
+import NotificationSettings from "../notifications/NotificationSettings";
 
 /* ---------------- FIREBASE CONFIG ---------------- */
 
@@ -46,6 +47,7 @@ const App = () => {
       <NotificationProvider>
         <Router>
           <Routes>
+            <Route path="/settings" element={<NotificationSettings />}/>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
