@@ -1,9 +1,21 @@
-import React from 'react'
+import React, { useState } from "react";
+import { format } from "date-fns";
 
-const HabitCheckbox = () => {
+const HabitCheckbox = ({ habitId, date, completed, onToggle }) => {
+  const [checked, setChecked] = useState(completed);
+  const dateStr = format(date, "yyyy-MM-dd");
+
+  const click = () => {
+    setChecked(!checked);
+    onToggle(habitId, dateStr, !checked);
+  };
+
   return (
-    <div>HabitCheckbox</div>
-  )
-}
+    <button
+      onClick={click}
+      className={`h-5 w-5 border rounded ${checked ? "bg-indigo-600" : ""}`}
+    />
+  );
+};
 
-export default HabitCheckbox
+export default HabitCheckbox;

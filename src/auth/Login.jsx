@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, {  useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthContext } from "./AuthContext";
 import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
@@ -9,7 +9,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const {setUser} = useContext(AuthContext);
+  
   const navigate = useNavigate();
   const auth = getAuth();
 

@@ -1,9 +1,26 @@
-import React from 'react'
+import React from "react";
+import HabitCheckbox from "./HabitCheckbox";
+import { format } from "date-fns";
 
-const HabitRow = () => {
+const HabitRow = ({ habit, monthDates, entries, onToggle }) => {
   return (
-    <div>HabitRow</div>
-  )
-}
+    <tr>
+      <td className="sticky left-0 bg-white px-4 font-medium">{habit.title}</td>
 
-export default HabitRow
+      {monthDates.map((d, i) => (
+        <td key={i} className="text-center">
+          {d && (
+            <HabitCheckbox
+              habitId={habit.habitId}
+              date={d}
+              completed={entries[format(d, "yyyy-MM-dd")] || false}
+              onToggle={onToggle}
+            />
+          )}
+        </td>
+      ))}
+    </tr>
+  );
+};
+
+export default HabitRow;
