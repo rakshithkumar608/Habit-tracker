@@ -7,6 +7,14 @@ import HabitRow from "./HabitRow";
 
 const MonthGrid = ({ habits, monthDates }) => {
   const [entries, setEntries] = useState({});
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  // 🔥 handle resize
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -42,12 +50,50 @@ const MonthGrid = ({ habits, monthDates }) => {
     }));
   };
 
+  /* ---------------- MOBILE VIEW (NO SCROLL) ---------------- */
+  if (isMobile) {
+    const visibleDates = monthDates.filter(Boolean).slice(0, 7); // first week
+
+    return (
+      <div className="space-y-4">
+        {habits.map((habit) => (
+          <div key={habit.habitId} className="bg-white rounded-lg shadow p-3">
+            <h3 className="font-medium mb-2">{habit.title}</h3>
+
+            <div className="grid grid-cols-7 gap-1">
+              {visibleDates.map((d) => (
+                <div key={format(d, "yyyy-MM-dd")} className="text-center">
+                  <DateColumn date={d} />
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={
+                      entries[habit.habitId]?.[format(d, "yyyy-MM-dd")] || false
+                    }
+                    onChange={(e) =>
+                      toggle(
+                        habit.habitId,
+                        format(d, "yyyy-MM-dd"),
+                        e.target.checked
+                      )
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  /* ---------------- DESKTOP VIEW ---------------- */
   return (
-    <div className="overflow-x-auto bg-white rounded shadow">
-      <table className="min-w-225 w-full">
+    <div className="bg-white rounded shadow">
+      <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className="sticky left-0 bg-white px-4">Habits</th>
+            <th className="sticky left-0 bg-white px-4 text-left">Habits</th>
             {monthDates.map((d, i) => (
               <th key={i}>
                 <DateColumn date={d} />
@@ -55,6 +101,7 @@ const MonthGrid = ({ habits, monthDates }) => {
             ))}
           </tr>
         </thead>
+
         <tbody>
           {habits.map((h) => (
             <HabitRow

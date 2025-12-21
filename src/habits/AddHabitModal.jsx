@@ -5,7 +5,7 @@ import { createHabit } from "../services/habitServices";
 const AddHabitModal = ({ onClose, onSave }) => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
@@ -16,31 +16,33 @@ const AddHabitModal = ({ onClose, onSave }) => {
       return;
     }
 
-    setLoading(true);
-    setError("");
+    const auth = getAuth();
+    const user = auth.currentUser;
+    if (!user) return;
+
+    setSaving(true);
+
+    // ✅ OPTIMISTIC UI (instant)
+    const tempHabit = {
+      habitId: "temp-" + Date.now(),
+      title,
+      description,
+    };
+
+    onSave(tempHabit);
+    onClose(); // 🔥 CLOSE IMMEDIATELY
 
     try {
-      const auth = getAuth();
-      const user = auth.currentUser;
-
-      if (!user) {
-        setError("You must be logged in");
-        return;
-      }
-
-      const newHabit = await createHabit(user.uid, {
+      const savedHabit = await createHabit(user.uid, {
         title,
         description,
-        isActive: true,
       });
 
-      onSave(newHabit);
-      onClose();
+      // 🔁 replace temp habit with real one
+      onSave(savedHabit, tempHabit.habitId);
     } catch (err) {
       console.error(err);
-      setError("Failed to create habit");
-    } finally {
-      setLoading(false);
+      setError("Failed to save habit");
     }
   };
 
@@ -49,21 +51,15 @@ const AddHabitModal = ({ onClose, onSave }) => {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
       onClick={onClose}
     >
-      {/* STOP CLICK BUBBLING */}
       <div
         className="bg-white w-full max-w-md rounded-xl shadow-xl p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-lg font-semibold mb-4">Add New Habit</h2>
 
-        {error && (
-          <div className="mb-3 text-sm text-red-600 bg-red-100 px-3 py-2 rounded">
-            {error}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
+            autoFocus
             type="text"
             placeholder="Habit title"
             value={title}
@@ -86,12 +82,13 @@ const AddHabitModal = ({ onClose, onSave }) => {
             >
               Cancel
             </button>
+
             <button
               type="submit"
-              disabled={loading}
+              disabled={saving}
               className="px-4 py-2 bg-indigo-600 text-white rounded"
             >
-              {loading ? "Saving..." : "Save"}
+              {saving ? "Saving..." : "Save"}
             </button>
           </div>
         </form>

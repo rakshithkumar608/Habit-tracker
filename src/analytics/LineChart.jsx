@@ -11,7 +11,6 @@ import {
 import { Line } from "react-chartjs-2";
 import { format, eachDayOfInterval, subDays } from "date-fns";
 
-/* ✅ REQUIRED: register Chart.js components */
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -23,29 +22,25 @@ ChartJS.register(
 
 const LineChart = ({ habits = [], entries = [] }) => {
   const chartData = useMemo(() => {
-    // Last 30 days
+    if (!habits.length) return null;
+
     const today = new Date();
     const thirtyDaysAgo = subDays(today, 29);
 
-    const dateRange = eachDayOfInterval({
-      start: thirtyDaysAgo,
-      end: today,
-    });
+    const dateRange = eachDayOfInterval({ start: thirtyDaysAgo, end: today });
 
     const dailyData = dateRange.map((date) => {
       const dateStr = format(date, "yyyy-MM-dd");
-
       const completedCount = entries.filter(
         (entry) => entry.date === dateStr && entry.completed
       ).length;
-
-      return habits.length > 0
+      return habits.length
         ? Math.round((completedCount / habits.length) * 100)
         : 0;
     });
 
     return {
-      labels: dateRange.map((date) => format(date, "MMM dd")),
+      labels: dateRange.map((d) => format(d, "MMM dd")),
       datasets: [
         {
           label: "Completion %",
@@ -63,26 +58,11 @@ const LineChart = ({ habits = [], entries = [] }) => {
   const options = {
     responsive: true,
     maintainAspectRatio: false,
-    animation: false, // ✅ prevents canvas reuse error in dev
-    scales: {
-      y: {
-        type: "linear",
-        min: 0,
-        max: 100,
-        ticks: {
-          callback: (value) => `${value}%`,
-        },
-      },
-    },
+    animation: false,
+    scales: { y: { min: 0, max: 100, ticks: { callback: (v) => `${v}%` } } },
     plugins: {
-      legend: {
-        display: true,
-      },
-      tooltip: {
-        callbacks: {
-          label: (ctx) => `${ctx.parsed.y}% completed`,
-        },
-      },
+      legend: { display: true },
+      tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y}% completed` } },
     },
   };
 

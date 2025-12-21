@@ -1,14 +1,12 @@
 import React, { useMemo } from "react";
 import { Bar } from "react-chartjs-2";
-import "./chartSetup"; // 🔥 REQUIRED — registers BarElement
+import "./chartSetup";
 
 const BarChart = ({ habits = [], entries = [] }) => {
   const chartData = useMemo(() => {
     const data = habits.map((habit) => {
       const habitEntries = entries.filter((e) => e.habitId === habit.habitId);
-
       if (habitEntries.length === 0) return 0;
-
       const completed = habitEntries.filter((e) => e.completed).length;
       return Math.round((completed / habitEntries.length) * 100);
     });
@@ -19,6 +17,7 @@ const BarChart = ({ habits = [], entries = [] }) => {
         {
           label: "Completion %",
           data,
+          backgroundColor: "rgba(79, 70, 229, 0.6)",
         },
       ],
     };
@@ -32,19 +31,13 @@ const BarChart = ({ habits = [], entries = [] }) => {
         min: 0,
         max: 100,
         ticks: {
-          callback: (value) => `${value}%`,
+          callback: (v) => `${v}%`,
         },
       },
     },
     plugins: {
-      legend: {
-        display: true,
-      },
-      tooltip: {
-        callbacks: {
-          label: (ctx) => `${ctx.parsed.y}%`,
-        },
-      },
+      legend: { display: true },
+      tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y}%` } },
     },
   };
 

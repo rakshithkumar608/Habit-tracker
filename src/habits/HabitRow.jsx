@@ -4,11 +4,14 @@ import { format } from "date-fns";
 
 const HabitRow = ({ habit, monthDates, entries, onToggle }) => {
   return (
-    <tr>
-      <td className="sticky left-0 bg-white px-4 font-medium">{habit.title}</td>
+    <tr className="border-0">
+      {/* Habit name column */}
+      <td className="sticky left-0 bg-white px-4 py-2 font-medium border-0">
+        {habit.title}
+      </td>
 
       {monthDates.map((d, i) => (
-        <td key={i} className="text-center">
+        <td key={i} className="text-center py-2 border-0">
           {d && (
             <HabitCheckbox
               habitId={habit.habitId}
